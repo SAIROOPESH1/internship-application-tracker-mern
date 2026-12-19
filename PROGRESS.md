@@ -14,3 +14,8 @@
 - Added dashboard counts, CRUD dialogs, status and search controls, deadline sorting, light/dark themes and responsive layouts. Production build passes after correcting the Inter font import.
 - Use `pnpm dev` and open http://127.0.0.1:5173 when the API is ready. Build with `pnpm build`.
 - Next finish live MongoDB and browser checks, screenshots, clean install and documentation.
+
+## 4. Integration checks
+- All 4 API tests passed. Running the seed script twice inserted 5 then 0, confirming persistence. Updated Mongoose's returnDocument option and reran API tests.
+- Chromium passed the full add/edit/delete flow with validation, reload persistence, search, filters, sorting and count changes. Captured desktop and mobile screenshots under docs/.
+- Reproduce with `pnpm exec playwright install chromium --only-shell` then `pnpm e2e`. Next verify clean install and finish README.

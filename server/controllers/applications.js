@@ -36,7 +36,7 @@ export async function update(req, res) {
   const doc = await Application.findByIdAndUpdate(
     req.params.id,
     applicationSchema.parse(req.body),
-    { new: true, runValidators: true },
+    { returnDocument: "after", runValidators: true },
   );
   if (!doc) return res.status(404).json({ message: "Application not found" });
   res.json(doc);
