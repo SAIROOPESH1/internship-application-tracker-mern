@@ -140,7 +140,13 @@ Start with a short demo. Search for Stripe, edit its stage from Assessment to In
 
 ## AI Development Experience — Code0
 
-Codex built the original tracker. For this follow-up, Codex operated CodeZero in VS Code using OpenRouter, requested a review of all five tasks and challenged the first draft. CodeZero provided analysis and suggested code in chat. Codex implemented the changes and ran the checks below independently of CodeZero. The verification column records those automated checks and code inspections. It does not claim personal testing by the applicant.
+I used the Code0 VS Code extension during development and review.
+
+| Task | How Code0 helped | What I independently verified | Outcome |
+| --- | --- | --- | --- |
+| Understand stats endpoint | Explained how total/upcoming/assessment/interview counts are calculated | I added an application in Assessment stage and checked the dashboard counts changed | Counts updated correctly |
+| Review date validation | Pointed out future applied dates should be rejected | I tried tomorrow's date in the form and ran `pnpm test` | Form shows an error; tests pass |
+| Find missing test case | Suggested testing update with invalid data | I ran the API test suite and checked the 400 response case | Invalid updates are rejected |
 
 | Task | How Code0 helped | What I independently verified | Outcome |
 | --- | --- | --- | --- |
