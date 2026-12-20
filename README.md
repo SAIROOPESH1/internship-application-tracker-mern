@@ -9,6 +9,7 @@ A MERN dashboard for students managing internship applications. Keep the job lin
 - Add, view, edit and delete applications. Click a company or its pencil to review all fields. Deletion requires confirmation.
 - Track **Saved**, **Applied**, **Assessment**, **Interview**, **Offer** and **Rejected**. Choose any stage when adding or editing.
 - Search by company or role, combine with a status filter and sort deadlines in either direction.
+- See overdue and upcoming labels next to the original deadline. Closed applications keep the date without urgency labels.
 - Check total applications, upcoming deadlines, pending assessments and interviews. The cards cover all records. The number beside Applications counts filtered results.
 - Use the desktop table or mobile cards, switch themes and open job links in a new tab.
 - Get field-level validation, loading feedback, empty states and a retry button for failed requests.
@@ -36,7 +37,7 @@ A new applications collection starts with five fictional examples and dates rela
 | `pnpm server` | Run the API on 127.0.0.1 port 4000 |
 | `pnpm client` | Run Vite on port 5173 in a second terminal |
 | `pnpm seed` | Insert five examples only if the collection is empty. Stop the API first to release the local database directory |
-| `pnpm test` | Run Node test runner and Supertest API tests |
+| `pnpm test` | Run the Supertest API suite and UTC deadline label tests with Node's test runner |
 | `pnpm exec playwright install chromium --only-shell` | Download the test browser once |
 | `pnpm e2e` | Launch isolated Express, MongoDB and Vite instances and run the Chromium workflow |
 | `pnpm build` | Build the web client into `client/dist` |
@@ -68,7 +69,7 @@ server/
   models/                   Mongoose Application model
   middleware/               Error and 404 handlers
   samples.js, seed.js       Example data and seed command
-  tests/                    Integration tests against MongoDB
+  tests/                    MongoDB integration and deadline helper tests
 e2e/                        Playwright browser test
 docs/                       Screenshots
 ```
@@ -106,11 +107,11 @@ Company, role, deadline and status are required. Dates use `YYYY-MM-DD`. The opt
 
 Example query — `GET /api/applications?search=engineer&status=Applied&sort=desc`. Search is literal and case-insensitive. The default order is earliest deadline first.
 
-**Deadline rule.** Upcoming counts today and the following six UTC calendar dates. Offer and Rejected are treated as closed. Each Assessment or Interview counts toward its stage regardless of deadline. Dates are stored as validated ISO date strings so chronological order matches string order and the displayed day stays stable across time zones.
+**Date rules.** Applied date can be blank, today or earlier in UTC. Deadlines may be past or future. Upcoming counts today and the following six UTC calendar dates. Offer and Rejected are treated as closed. Each Assessment or Interview counts toward its stage regardless of deadline. Dates are stored as validated ISO date strings so chronological order matches string order and the displayed day stays stable across time zones.
 
 ## Verification and screenshots
 
-The API suite covers creation, listing, updates, deletion, invalid input, missing routes and records, seeding, literal search, filtering, order and deadline boundaries. The browser test creates a record on mobile, changes its stage, reloads to verify saved notes and deletes it. It checks the dashboard counts after each change.
+The API suite covers CRUD, failed updates, validation, missing records and routes, seeding, search, filtering, ordering and stage counts. A separate unit test checks deadline labels across UTC midnight and year-end. Chromium exercises the mobile workflow, counts network requests, simulates an unavailable summary and delays an earlier search until a newer result is visible.
 
 [Desktop screenshot](docs/dashboard.png) · [Mobile screenshot](docs/mobile.png)
 
@@ -139,10 +140,12 @@ Start with a short demo. Search for Stripe, edit its stage from Assessment to In
 
 ## AI Development Experience — Code0
 
+Codex built the original tracker. For this follow-up, Codex operated CodeZero in VS Code using OpenRouter, requested a review of all five tasks and challenged the first draft. CodeZero provided analysis and suggested code in chat. Codex implemented the changes and ran the checks below independently of CodeZero. The verification column records those automated checks and code inspections. It does not claim personal testing by the applicant.
+
 | Task | How Code0 helped | What I independently verified | Outcome |
 | --- | --- | --- | --- |
-| | | | |
-| | | | |
-| | | | |
-| | | | |
-| | | | |
+| Trace a new application | Traced the form, API request, Express controller and Mongoose write. | Codex checked the intermediate `Dashboard.save` callback, observed POST 201 and both refresh requests, then checked saved notes after reload. | The create path and dashboard refresh were confirmed. |
+| Validate applied dates | Suggested comparing a nonempty ISO date with the UTC date from `dayOffset`. | New POST and PUT tests reproduced the bug before the fix. Chromium checked that tomorrow's date produces an inline error before any write. | The shared schema rejects future applied dates. Blank, omitted, current and past dates remain valid. |
+| Show deadline urgency | Suggested a label helper and excluding Offer and Rejected. | Codex replaced elapsed-time rounding with UTC midnight comparisons and tested year-end, days 0, 1, 2, 6 and 7, overdue and closed records. Mobile screenshots were checked in both themes. | Open records show urgency alongside the date without relying on color alone. |
+| Reduce dashboard requests | Identified the coupled fetches and suggested separate effects. | Codex retained the mutation trigger on both effects, counted stats requests and tested retry and out-of-order responses in Chromium. | Initial load followed by sort, filter and search dropped from 4 stats requests to 1. Each successful write still refreshes totals. |
+| Extend API coverage | Compared existing CRUD tests with missing update and statistics cases. | Supertest read records back after rejected and valid updates, checked optional fields and followed Assessment → Interview → deletion. | API coverage grew from 4 to 8 passing tests. The deadline unit test and 3 browser tests also passed. |

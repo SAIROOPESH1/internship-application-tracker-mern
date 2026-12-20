@@ -43,22 +43,6 @@ Open http://127.0.0.1:5173 after the API is ready. Use `pnpm server` and `pnpm c
 
 - Public repository — [SAIROOPESH1/internship-application-tracker-mern](https://github.com/SAIROOPESH1/internship-application-tracker-mern)
 - Published main through VS Code and confirmed it tracks origin/main. CodeZero reported 29 indexed items at 1d32c6f. OpenRouter is connected with Auto (free) selected.
-- Installation and indexing are separate from assessment work. The five Code0 rows remain empty until you use Code0 and verify the results.
-
-### Submission checklist
-
-1. Use Code0 in VS Code for 3–5 tasks. Record what it did, what you checked independently and the actual results in README.md.
-2. Run `pnpm test`, `pnpm e2e` and `pnpm build` after changes. Screenshots are already linked. Refresh them after UI changes with `$env:CAPTURE="1"; pnpm e2e` in PowerShell.
-3. Review and commit any source changes separately. Then publish your notes and any refreshed images.
-
-```powershell
-Set-Location E:\Frigga
-git add README.md docs/dashboard.png docs/mobile.png
-git commit -m "Record Code0 experience and review screenshots"
-git push origin main
-```
-
-4. Review the public README and screenshots, then submit the repository link above.
 
 ## 7. CodeZero review and API checks
 - CodeZero reviewed the five tasks in VS Code. Codex inspected the create path and observed POST 201 followed by list and stats requests. Four original tests passed. New tests first reproduced acceptance of future dates on POST and PUT.
@@ -69,3 +53,8 @@ git push origin main
 - Added UTC deadline labels with closed-stage exclusions and separate list/summary fetches. For initial load, sorting, filtering and search, the number of summary requests fell from four to one.
 - Verified with `pnpm test` (9 passed), `pnpm e2e` (3 passed) and `pnpm build`. Reviewed desktop and mobile screenshots including dark mode. The browser tests also exercised a summary failure and a delayed search.
 - Next publish the README evidence and verify GitHub main.
+
+## 9. Ready for applicant review
+- Completed the five CodeZero review tasks, implemented changes and recorded attribution and measured results in README.md. The setup and test commands above still apply.
+- Public repository — https://github.com/SAIROOPESH1/internship-application-tracker-mern
+- Next for the applicant — read the assessment requirements and the AI disclosure, reproduce the checks personally if required, and submit the public URL when ready.
