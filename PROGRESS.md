@@ -59,3 +59,8 @@ git push origin main
 ```
 
 4. Review the public README and screenshots, then submit the repository link above.
+
+## 7. CodeZero review and API checks
+- CodeZero reviewed the five tasks in VS Code. Codex inspected the create path and observed POST 201 followed by list and stats requests. Four original tests passed. New tests first reproduced acceptance of future dates on POST and PUT.
+- Added a shared UTC date check, read-back assertions and stats transition tests. All eight API tests passed with `pnpm test`.
+- Next verify deadline indicators and request counts in Chromium, update screenshots and document attribution.

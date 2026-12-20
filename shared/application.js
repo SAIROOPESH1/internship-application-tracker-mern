@@ -22,7 +22,13 @@ export const applicationSchema = z.strictObject({
   role: required("Role"),
   location: z.string().trim().max(100).default(""),
   stipend: z.string().trim().max(60).default(""),
-  appliedDate: z.union([date, z.literal("")]).default(""),
+  appliedDate: z
+    .union([date, z.literal("")])
+    .refine(
+      (value) => !value || value <= dayOffset(),
+      "Applied date cannot be in the future (UTC)",
+    )
+    .default(""),
   deadline: date,
   status: z.enum(statuses, { error: "Select a valid status" }),
   link: z

@@ -27,6 +27,91 @@ const sample = {
   status: "Saved",
 };
 
+test("applied date accepts blank, omitted, today and earlier, but rejects tomorrow", async () => {
+  for (const appliedDate of [undefined, "", dayOffset(), dayOffset(-1)]) {
+    const { body } = await api
+      .post(url)
+      .send({ ...sample, appliedDate, deadline: dayOffset(-2) })
+      .expect(201);
+    assert.equal(body.appliedDate, appliedDate ?? "");
+  }
+  const { body } = await api
+    .post(url)
+    .send({ ...sample, appliedDate: dayOffset(1) })
+    .expect(400);
+  assert.match(body.fields.appliedDate, /future/);
+  assert.equal(await Application.countDocuments(), 4);
+});
+
+test("failed PUT leaves every stored field intact", async () => {
+  const { body } = await api
+    .post(url)
+    .send({ ...sample, notes: "Keep" })
+    .expect(201);
+  const path = url + "/" + body._id;
+  await api
+    .put(path)
+    .send({ ...sample, company: "Changed", appliedDate: dayOffset(1) })
+    .expect(400);
+  await api.get(url).expect(200, [body]);
+  await api
+    .put(url + "/bad")
+    .send(sample)
+    .expect(400);
+});
+
+test("optional fields survive a database round trip after creation and editing", async () => {
+  const first = {
+    notes: "Draft",
+    link: "https://example.org/job",
+    stipend: "Unpaid",
+    location: "Remote",
+  };
+  const second = {
+    notes: "Sent",
+    link: "https://example.org/next",
+    stipend: "₹20,000/mo",
+    location: "Delhi",
+  };
+  const { body } = await api
+    .post(url)
+    .send({ ...sample, ...first })
+    .expect(201);
+  const path = url + "/" + body._id;
+  async function check(expected) {
+    const [row] = (await api.get(url).expect(200)).body;
+    for (const [field, value] of Object.entries(expected))
+      assert.equal(row[field], value);
+  }
+  await check(first);
+  await api
+    .put(path)
+    .send({ ...sample, ...second })
+    .expect(200);
+  await check(second);
+});
+
+test("stats follow assessment, interview and deletion back to zero", async () => {
+  const stats = (total, assessments, interviews) =>
+    api
+      .get(url + "/stats")
+      .expect(200, { total, upcoming: total, assessments, interviews });
+  await stats(0, 0, 0);
+  const { body } = await api
+    .post(url)
+    .send({ ...sample, status: "Assessment" })
+    .expect(201);
+  await stats(1, 1, 0);
+  const path = url + "/" + body._id;
+  await api
+    .put(path)
+    .send({ ...sample, status: "Interview" })
+    .expect(200);
+  await stats(1, 0, 1);
+  await api.delete(path).expect(204);
+  await stats(0, 0, 0);
+});
+
 test("health, create, list, replace, delete and missing document", async () => {
   await api.get("/api/health").expect(200, { status: "ok" });
   const { body } = await api.post(url).send(sample).expect(201);
