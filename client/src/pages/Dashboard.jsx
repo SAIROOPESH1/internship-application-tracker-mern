@@ -36,6 +36,9 @@ export default function Dashboard() {
   const [revision, refresh] = useState(0);
   const [rows, setRows] = useState([]);
   const [stats, setStats] = useState({});
+  const [statsError, setStatsError] = useState("");
+  const [statsAttempt, retryStats] = useState(0);
+  const [listAttempt, retryList] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -47,14 +50,8 @@ export default function Dashboard() {
       const query = new URLSearchParams({ search, sort });
       if (status) query.set("status", status);
       try {
-        const [data, counts] = await Promise.all([
-          request("?" + query),
-          request("/stats"),
-        ]);
-        if (active) {
-          setRows(data);
-          setStats(counts);
-        }
+        const data = await request("?" + query);
+        if (active) setRows(data);
       } catch (e) {
         if (active) setError(e.message);
       } finally {
@@ -65,7 +62,22 @@ export default function Dashboard() {
       active = false;
       clearTimeout(timer);
     };
-  }, [search, status, sort, revision]);
+  }, [search, status, sort, revision, listAttempt]);
+  useEffect(() => {
+    let active = true;
+    setStatsError("");
+    setStats({});
+    request("/stats")
+      .then((counts) => {
+        if (active) setStats(counts);
+      })
+      .catch((error) => {
+        if (active) setStatsError(error.message);
+      });
+    return () => {
+      active = false;
+    };
+  }, [revision, statsAttempt]);
   useEffect(() => {
     const id = setTimeout(() => setNotice(""), 3000);
     return () => clearTimeout(id);
@@ -147,6 +159,14 @@ export default function Dashboard() {
             </div>
           ))}
         </section>
+        {statsError && (
+          <div className="stats-error" role="alert">
+            Summary unavailable. {statsError}
+            <button onClick={() => retryStats((v) => v + 1)}>
+              Retry summary
+            </button>
+          </div>
+        )}
         <section className="panel">
           <div className="toolbar line">
             <h2>
@@ -195,7 +215,7 @@ export default function Dashboard() {
           {error ? (
             <div className="empty" role="alert">
               {error}
-              <button onClick={() => refresh((v) => v + 1)}>Retry</button>
+              <button onClick={() => retryList((v) => v + 1)}>Retry</button>
             </div>
           ) : loading ? (
             <div className="empty" role="status">

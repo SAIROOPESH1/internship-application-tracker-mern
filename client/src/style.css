@@ -455,6 +455,20 @@ a svg {
 .icon:hover {
   background: var(--soft);
 }
+.stats-error {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+.urgency {
+  display: block;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+  margin-top: 4px;
+}
 .delete:hover,
 .late,
 [role="alert"],

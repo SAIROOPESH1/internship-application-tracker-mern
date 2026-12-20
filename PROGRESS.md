@@ -64,3 +64,8 @@ git push origin main
 - CodeZero reviewed the five tasks in VS Code. Codex inspected the create path and observed POST 201 followed by list and stats requests. Four original tests passed. New tests first reproduced acceptance of future dates on POST and PUT.
 - Added a shared UTC date check, read-back assertions and stats transition tests. All eight API tests passed with `pnpm test`.
 - Next verify deadline indicators and request counts in Chromium, update screenshots and document attribution.
+
+## 8. Dashboard and verification
+- Added UTC deadline labels with closed-stage exclusions and separate list/summary fetches. For initial load, sorting, filtering and search, the number of summary requests fell from four to one.
+- Verified with `pnpm test` (9 passed), `pnpm e2e` (3 passed) and `pnpm build`. Reviewed desktop and mobile screenshots including dark mode. The browser tests also exercised a summary failure and a delayed search.
+- Next publish the README evidence and verify GitHub main.

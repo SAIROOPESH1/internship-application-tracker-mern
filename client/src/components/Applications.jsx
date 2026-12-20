@@ -6,7 +6,7 @@ import {
   siFigma,
   siDropbox,
 } from "simple-icons";
-import { dayOffset } from "../../../shared/application";
+import { deadlineLabel } from "../deadline";
 const brands = new Map(
   [siStripe, siNotion, siSpotify, siFigma, siDropbox].map((b) => [
     b.title.toLowerCase(),
@@ -40,6 +40,21 @@ function date(s) {
         timeZone: "UTC",
       })
     : "—";
+}
+function Deadline({ deadline, status }) {
+  const label = deadlineLabel(deadline, status);
+  return (
+    <td data-label="Deadline">
+      <div>
+        <time dateTime={deadline}>{date(deadline)}</time>
+        {label && (
+          <span className={label === "Overdue" ? "urgency late" : "urgency"}>
+            {label}
+          </span>
+        )}
+      </div>
+    </td>
+  );
 }
 export default function Applications({ rows, edit }) {
   return (
@@ -93,17 +108,7 @@ export default function Applications({ rows, edit }) {
             </td>
             <td data-label="Stipend">{row.stipend || "—"}</td>
             <td data-label="Applied">{date(row.appliedDate)}</td>
-            <td
-              data-label="Deadline"
-              className={
-                row.deadline < dayOffset() &&
-                !["Offer", "Rejected"].includes(row.status)
-                  ? "late"
-                  : ""
-              }
-            >
-              {date(row.deadline)}
-            </td>
+            <Deadline deadline={row.deadline} status={row.status} />
             <td>
               <span className={"pill " + row.status}>{row.status}</span>
             </td>
