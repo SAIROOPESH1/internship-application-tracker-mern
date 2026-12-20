@@ -20,7 +20,7 @@
 - Chromium passed the full add/edit/delete flow with validation, reload persistence, search, filters, sorting and count changes. Captured desktop and mobile screenshots under docs/.
 - Reproduce with `pnpm exec playwright install chromium --only-shell` then `pnpm e2e`. Next verify clean install and finish README.
 
-## 5. Final status — complete locally
+## 5. Application verification
 
 Verified a clean Git clone with a frozen install, 4 passing API tests, production build, 1 passing Chromium workflow and seed insertion. The local development command served the frontend and proxied health, stats and filtered requests. A separate empty database received exactly five records on API startup. Desktop and mobile screenshots are in docs/ and linked from README.md.
 
@@ -39,20 +39,23 @@ pnpm dev
 
 Open http://127.0.0.1:5173 after the API is ready. Use `pnpm server` and `pnpm client` in separate terminals if preferred. The default MongoDB binary is cached after the first download. Stop the dev server before running `pnpm seed` to repopulate an empty database.
 
+## 6. Published and connected
+
+- Public repository — [SAIROOPESH1/internship-application-tracker-mern](https://github.com/SAIROOPESH1/internship-application-tracker-mern)
+- Published main through VS Code and confirmed it tracks origin/main. CodeZero reported 29 indexed items at 1d32c6f. OpenRouter is connected with Auto (free) selected.
+- Installation and indexing are separate from assessment work. The five Code0 rows remain empty until you use Code0 and verify the results.
+
 ### Submission checklist
 
-1. Use Code0 for 3–5 real tasks. Record its help, your own checks and actual outcomes in the blank README table. Rerun tests for any changes.
-2. Screenshots are already added. To refresh after UI changes in PowerShell, run `$env:CAPTURE="1"; pnpm e2e`.
-3. Review your changes and commit your Code0 notes and any refreshed screenshots. Stage any intentional source edits separately.
-4. GitHub CLI was unavailable, so there is no remote or public repository link yet. To install it on Windows run `winget install --id GitHub.cli -e`. Reopen PowerShell and run the following commands after completing the table.
+1. Use Code0 in VS Code for 3–5 tasks. Record what it did, what you checked independently and the actual results in README.md.
+2. Run `pnpm test`, `pnpm e2e` and `pnpm build` after changes. Screenshots are already linked. Refresh them after UI changes with `$env:CAPTURE="1"; pnpm e2e` in PowerShell.
+3. Review and commit any source changes separately. Then publish your notes and any refreshed images.
 
 ```powershell
 Set-Location E:\Frigga
 git add README.md docs/dashboard.png docs/mobile.png
 git commit -m "Record Code0 experience and review screenshots"
-gh auth login
-gh repo create internship-application-tracker-mern --public --source=. --remote=origin --push
-gh repo view --json url --jq .url
+git push origin main
 ```
 
-5. Verify the public README and images, then submit the URL printed by the last command.
+4. Review the public README and screenshots, then submit the repository link above.
